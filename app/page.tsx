@@ -1,5 +1,5 @@
 import {lazy,Suspense,useEffect,useMemo,useRef,useState} from 'react';
-import {ArrowLeft,ArrowRight,BookOpen,Check,ChevronRight,Eye,Focus,Info,Layers3,Maximize2,Pause,Play,RotateCcw,RotateCw,Search,X} from 'lucide-react';
+import {Activity,ArrowLeft,ArrowRight,BookOpen,Check,ChevronLeft,ChevronRight,Eye,Focus,Heart,Info,Layers3,Maximize2,Pause,PersonStanding,Play,RotateCcw,RotateCw,ScanLine,Search,Shield,X} from 'lucide-react';
 import {DEFAULT_VISIBLE,type Atlas,type Concept,type SceneState,type SystemId,type View} from './anatomy';
 import {VI_SYSTEMS,SYSTEM_VI,LESSONS,describe,conceptSystem,educationalSelections,fold,labelFor,lessonFor,lessonSelection,translatedName,type Lesson} from './education';
 import FunctionDiagram from './function-diagram';
@@ -8,14 +8,15 @@ const AnatomyScene=lazy(()=>import('./scene'));
 const initial:SceneState={explode:0,visible:DEFAULT_VISIBLE,selected:[],isolate:false,view:'three-quarter',rotate:false,reset:0,lens:'solid'};
 const viNumber=(n:number)=>n.toLocaleString('vi-VN');
 export default function Home(){
- const [sex,setSex]=useState<'male'|'female'>('male'),[atlas,setAtlas]=useState<Atlas|null>(null),[state,setState]=useState(initial);
+ const [screen,setScreen]=useState<'home'|'selection'|'studio'>('home');
+ const [sex,setSex]=useState<'male'|'female'>(()=>sessionStorage.getItem('antammed-sex')==='female'?'female':'male'),[atlas,setAtlas]=useState<Atlas|null>(null),[state,setState]=useState(initial);
  const [progress,setProgress]=useState(0),[error,setError]=useState(''),[query,setQuery]=useState(''),[search,setSearch]=useState(false),[layers,setLayers]=useState(false),[about,setAbout]=useState(false),[chosen,setChosen]=useState<Concept|null>(null);
  const [lesson,setLesson]=useState<Lesson|null>(null),[playing,setPlaying]=useState(false),[phase,setPhase]=useState(0),[speed,setSpeed]=useState(1);
  const [diagramOpen,setDiagramOpen]=useState(false);
  const detailRef=useRef<HTMLElement>(null),phaseRef=useRef(0),searchRef=useRef<HTMLInputElement>(null),triggerRef=useRef<HTMLElement|null>(null);
  const reduced=useRef(matchMedia('(prefers-reduced-motion: reduce)').matches);
- useEffect(()=>{const abort=new AbortController();setAtlas(null);setProgress(0);setError('');setChosen(null);setLesson(null);setPlaying(false);setPhase(0);setState({...initial,visible:sex==='female'?[...DEFAULT_VISIBLE,'integumentary']:DEFAULT_VISIBLE});
- fetch(sex==='male'?'/models/atlas.json':'/models/atlas-female.json',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Không tải được danh mục cơ thể. Hãy thử lại.');return r.json();}).then(data=>setAtlas(normalizeAtlas(data))).catch(e=>{if(e.name!=='AbortError')setError('Không tải được dữ liệu cơ thể. Kiểm tra kết nối rồi thử lại.');});return()=>abort.abort();},[sex]);
+ useEffect(()=>{if(screen!=='studio'){setAtlas(null);setProgress(0);return;}const abort=new AbortController();setAtlas(null);setProgress(0);setError('');setChosen(null);setLesson(null);setPlaying(false);setPhase(0);setState({...initial,visible:sex==='female'?[...DEFAULT_VISIBLE,'integumentary']:DEFAULT_VISIBLE});
+ fetch(sex==='male'?'/models/atlas.json':'/models/atlas-female.json',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Không tải được danh mục cơ thể. Hãy thử lại.');return r.json();}).then(data=>setAtlas(normalizeAtlas(data))).catch(e=>{if(e.name!=='AbortError')setError('Không tải được dữ liệu cơ thể. Kiểm tra kết nối rồi thử lại.');});return()=>abort.abort();},[sex,screen]);
  useEffect(()=>{phaseRef.current=phase;},[phase]);
  useEffect(()=>{if(!playing||!lesson)return;let frame=0,last=performance.now();const tick=(now:number)=>{const dt=Math.min((now-last)/1000,.1);last=now;phaseRef.current=(phaseRef.current+dt*speed/lesson.duration)%1;setPhase(phaseRef.current);frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame);},[playing,lesson,speed]);
  useEffect(()=>{const visibility=()=>{if(document.hidden)setPlaying(false);};document.addEventListener('visibilitychange',visibility);return()=>document.removeEventListener('visibilitychange',visibility);},[]);
@@ -38,12 +39,27 @@ export default function Home(){
  const activeStep=lesson?Math.max(0,Math.min(lesson.steps.length-1,Math.floor((Number.isFinite(phase)?phase:0)*lesson.steps.length))):0;
  const related=chosen?lessonFor(chosen.name,selectedSystem):null;
  const detailOpen=!!chosen||!!lesson;
+ const openStudio=(reference:'male'|'female')=>{sessionStorage.setItem('antammed-sex',reference);setSex(reference);setScreen('studio');};
+ if(screen==='home')return <main className="welcome">
+  <header className="welcome-nav"><button className="welcome-brand" aria-label="AnTâmMed trang chủ"><span className="welcome-mark">A<span>+</span></span><span>AnTâmMed<small>ADVANCED ANATOMY EXPLORER</small></span></button><button className="welcome-nav-link" onClick={()=>setScreen('selection')}>Khám phá <ArrowRight size={15}/></button></header>
+  <section className="welcome-hero"><div className="welcome-copy"><span className="welcome-eyebrow"><span/>GIẢI PHẪU TƯƠNG TÁC · HỌC BẰNG TIẾNG VIỆT</span><h1>Sức khỏe đảm bảo,<br/><em>an toàn, thuận tiện.</em></h1><p>Khám phá các hệ cơ quan trong atlas 3D tham chiếu. Xoay, tìm kiếm và tìm hiểu từng cấu trúc với nội dung giáo dục có nguồn đối chiếu.</p><button className="welcome-cta" onClick={()=>setScreen('selection')}>Bắt đầu khám phá <ArrowRight size={17}/></button><div className="welcome-trust"><Shield size={15}/>Tài liệu tham khảo mở · Không thay thế tư vấn y tế</div></div><div className="welcome-visual" aria-hidden="true"><div className="visual-orbit orbit-one"/><div className="visual-orbit orbit-two"/><div className="visual-core"><PersonStanding strokeWidth={0.75}/></div><span className="visual-point point-heart"><Heart size={14}/></span><span className="visual-point point-layers"><Layers3 size={14}/></span><span className="visual-axis">ATLAS · 3D</span></div></section>
+  <section className="welcome-features" aria-label="Nền tảng học tập"><article><ScanLine/><strong>Khám phá nhiều lớp</strong><span>Hiện hoặc ẩn hệ cơ quan để tìm hiểu cấu trúc và mối liên hệ.</span></article><article><Activity/><strong>Tương tác trực quan</strong><span>Xoay, phóng to, tách lớp và chọn mesh trong atlas giải phẫu.</span></article><article><BookOpen/><strong>Học liệu có nguồn</strong><span>Nội dung tiếng Việt kèm liên kết tham khảo y khoa đáng tin cậy.</span></article></section>
+  <footer className="welcome-footer"><span>AnTâmMed · Sức khỏe đảm bảo, an toàn, thuận tiện.</span><button onClick={()=>setScreen('selection')}>Chọn atlas tham chiếu <ArrowRight size={13}/></button></footer>
+ </main>;
+ if(screen==='selection')return <main className="welcome selection-screen">
+  <header className="welcome-nav"><button className="welcome-brand" onClick={()=>setScreen('home')}><span className="welcome-mark">A<span>+</span></span><span>AnTâmMed<small>ADVANCED ANATOMY EXPLORER</small></span></button><button className="welcome-back" onClick={()=>setScreen('home')}><ChevronLeft size={16}/>Trang chủ</button></header>
+  <section className="selection-content"><span className="welcome-eyebrow"><span/>BƯỚC 01 · CHỌN ATLAS THAM CHIẾU</span><h1>Bắt đầu từ một góc nhìn.</h1><p>Chọn atlas để mở phòng giải phẫu. Mỗi bộ dữ liệu có phạm vi cấu trúc khác nhau.</p><div className="model-choices">
+   <button className={'model-choice '+(sex==='male'?'last-used':'')} onClick={()=>openStudio('male')}><span className="choice-art"><PersonStanding/><span className="choice-orbit"/></span><span className="choice-info"><span className="choice-label">ATLAS THAM CHIẾU · TARO MRI</span><strong>Cơ thể nam</strong><span>BodyParts3D 4.0 · 2.234 mesh tham chiếu</span><span className="choice-action">Khám phá atlas <ArrowRight size={15}/></span></span></button>
+   <button className={'model-choice '+(sex==='female'?'last-used':'')} onClick={()=>openStudio('female')}><span className="choice-art female-art"><PersonStanding/><span className="choice-orbit"/></span><span className="choice-info"><span className="choice-label">HUMAN REFERENCE ATLAS · HRA v1.5</span><strong>Cơ thể nữ</strong><span>888 mesh tham chiếu · xương và cơ chưa đầy đủ</span><span className="choice-action">Khám phá atlas <ArrowRight size={15}/></span></span></button>
+  </div><p className="selection-note"><Info size={15}/>Các atlas là mô hình tham chiếu giáo dục, không đại diện cho mọi biến thể cơ thể. Dữ liệu được ghi công theo CC BY 4.0.</p></section>
+  <footer className="welcome-footer"><span>Lựa chọn được ghi nhớ trong phiên làm việc này.</span><button onClick={()=>setScreen('home')}>Quay về trang chủ <ArrowLeft size={13}/></button></footer>
+ </main>;
  return <main className={'studio '+(detailOpen?'has-detail':'')+(state.explode>.1?' is-exploded':'')}>
   <Suspense fallback={<div className="scene"/>}>{atlas&&<AnatomyScene atlas={atlas} state={{...state,inspectorOpen:detailOpen,lesson:lesson?.id,phase}} onSelect={choosePart} onProgress={setProgress} onError={setError}/>}</Suspense>
   <div className="stage-shade"/>
   <header className="topbar">
-   <button className="brand" onClick={reset} aria-label="Về toàn bộ cơ thể"><span className="brand-mark">h<span>·</span></span><span>Cơ thể người<small>Một thế giới bên trong bạn</small></span></button>
-   <div className="atlas-switch" aria-label="Chọn cơ thể tham chiếu">{(['male','female'] as const).map(s=><button key={s} aria-pressed={sex===s} className={sex===s?'selected':''} onClick={()=>setSex(s)}>{s==='male'?'Nam':'Nữ'}</button>)}</div>
+   <button className="brand" onClick={reset} aria-label="Về toàn bộ cơ thể"><span className="brand-mark">A<span>+</span></span><span>AnTâmMed<small>Sức khỏe đảm bảo, an toàn, thuận tiện.</small></span></button>
+   <div className="atlas-switch" aria-label="Chọn cơ thể tham chiếu">{(['male','female'] as const).map(s=><button key={s} aria-pressed={sex===s} className={sex===s?'selected':''} onClick={()=>openStudio(s)}>{s==='male'?'Nam':'Nữ'}</button>)}</div>
    <div className="header-actions"><button aria-label="Tìm bộ phận" className="search-trigger" onClick={()=>{setSearch(true);setLayers(false);}}><Search size={17}/><span>Tìm bộ phận</span><kbd>/</kbd></button><button className="icon-button" aria-label="Nguồn dữ liệu và giới thiệu" onClick={()=>setAbout(true)}><Info size={19}/></button></div>
   </header>
   {!detailOpen&&<section className="intro-copy"><span className="section-kicker">Chạm để khám phá</span><h1>Hiểu cơ thể.<br/>Hiểu chính mình.</h1><p>Mỗi cơ quan là một câu chuyện.<br/>Chọn một bộ phận và bắt đầu tìm hiểu.</p></section>}
