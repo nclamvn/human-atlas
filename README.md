@@ -1,6 +1,6 @@
-# Cơ thể người — Khám phá từ bên trong
+# AnTâmMed — Advanced Anatomy Explorer
 
-Bản trải nghiệm giáo dục tiếng Việt phát triển từ [Human Atlas của ashemag](https://github.com/ashemag/human-atlas). Kho mã nguồn độc lập: [nclamvn/human-atlas](https://github.com/nclamvn/human-atlas). Bản này đang ở giai đoạn trải nghiệm thử; chưa triển khai website công khai.
+Nền tảng học giải phẫu tham chiếu bằng tiếng Việt, phát triển từ [Human Atlas của ashemag](https://github.com/ashemag/human-atlas) trong kho mã nguồn [nclamvn/human-atlas](https://github.com/nclamvn/human-atlas). Ứng dụng có trang giới thiệu, bước chọn atlas và phòng giải phẫu 3D; hiện đang ở giai đoạn thử nghiệm, chưa triển khai website công khai.
 
 ## Chạy thử
 
@@ -17,7 +17,8 @@ Mở http://127.0.0.1:3016/. Thêm `?webgl` để kiểm tra WebGL2 dự phòng.
 
 ## Đã triển khai
 
-- Giao diện tiếng Việt, font Inter cục bộ, bố cục desktop/mobile.
+- Luồng ba màn hình AnTâmMed: trang chủ, lựa chọn atlas nam/nữ và phòng giải phẫu; lựa chọn được nhớ trong phiên.
+- Giao diện tiếng Việt, font Inter cục bộ, bố cục desktop/mobile, bảng màu xanh y khoa/xanh ngọc.
 - Atlas nam BodyParts3D 4.0: 2.234 mesh / 3.432 khái niệm.
 - Atlas nữ HRA v1.5: 888 mesh / 1.073 khái niệm.
 - Click/chạm cấu trúc để mở giải thích; tìm kiếm không dấu, xem cận cảnh, bật/tắt hệ cơ quan, xoay/phóng to, tách bộ phận và xuyên thấu.
@@ -34,6 +35,8 @@ npm audit --omit=dev
 ```
 
 Build tĩnh ở `dist/`. Bộ test xác minh mọi buffer của cả hai atlas, ánh xạ ID, bố trí tách ở ba tỷ lệ màn hình và phân biệt chạm/kéo/đa điểm. Xem [báo cáo kiểm thử](docs/vibecode/VERIFY-010.md) để biết phạm vi kiểm tra trực tiếp và các hạng mục chưa nghiệm thu.
+
+Xem [kế hoạch AnTâmMed](docs/ANTAMMED-PLAN.md) để biết kiến trúc hiện tại, nguồn/tài sản được giữ lại và các giai đoạn còn thiếu.
 
 ## Giới hạn phải đọc
 

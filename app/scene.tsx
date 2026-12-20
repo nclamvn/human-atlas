@@ -19,7 +19,7 @@ export default function AnatomyScene({atlas,state,onSelect,onProgress,onError}:P
   const abort=new AbortController();
   let renderer:T.WebGPURenderer;
   try{renderer=new T.WebGPURenderer({antialias:true,alpha:false,forceWebGL:new URLSearchParams(location.search).has('webgl')});}catch{onError('Không thể mở mô hình 3D trên thiết bị này. Hãy thử trình duyệt có hỗ trợ đồ họa.');return;}
-  renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<768?1.5:2));renderer.setClearColor('#101c25');renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;el.appendChild(renderer.domElement);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<768?1.5:2));renderer.setClearColor('#07131f');renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;el.appendChild(renderer.domElement);
   renderer.domElement.setAttribute('aria-label','Mô hình giải phẫu tương tác. Kéo để xoay, cuộn để phóng to, chạm vào cơ quan để tìm hiểu.');
   let rendererReady=false;
   let cameraGoal:T.Vector3|null=null,targetGoal:T.Vector3|null=null;const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,7 +32,7 @@ export default function AnatomyScene({atlas,state,onSelect,onProgress,onError}:P
   const key=new T.DirectionalLight(0xffeee5,2.1);key.position.set(-2,4,3);scene.add(key);
   const rim=new T.DirectionalLight(0x93caff,2.8);rim.position.set(2,2,-3);scene.add(rim);
   const fill=new T.DirectionalLight(0xf5dae6,.45);fill.position.set(2,1,3);scene.add(fill);
-  const ground=new T.Mesh(new T.CircleGeometry(30,96),new T.MeshStandardNodeMaterial({color:0x101c25,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.019;scene.add(ground);
+  const ground=new T.Mesh(new T.CircleGeometry(30,96),new T.MeshStandardNodeMaterial({color:0x07131f,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.019;scene.add(ground);
   const platform=new T.Mesh(new T.CylinderGeometry(.62,.64,.018,100),new T.MeshStandardNodeMaterial({color:0x203640,metalness:.2,roughness:.65}));platform.position.y=-.016;scene.add(platform);
   const ring=new T.Mesh(new T.RingGeometry(.60,.601,128),new T.MeshBasicNodeMaterial({color:0x8cafb9,transparent:true,opacity:.28,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.001;scene.add(ring);
   const innerRing=new T.Mesh(new T.RingGeometry(.55,.551,128),new T.MeshBasicNodeMaterial({color:0xa4aeb8,transparent:true,opacity:.1,side:T.DoubleSide}));innerRing.rotation.x=-Math.PI/2;innerRing.position.y=.001;scene.add(innerRing);
